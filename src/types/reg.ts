@@ -34,6 +34,7 @@ export type RegData = {
   diffImageExtention?: 'webp' | 'png';
   /** The same, spelled right, read too in case reg-cli corrects the name. */
   diffImageExtension?: 'webp' | 'png';
+  threeUpLayout?: boolean;
 };
 
 export type RegEntity = {

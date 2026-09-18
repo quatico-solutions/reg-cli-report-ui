@@ -52,11 +52,15 @@ const defaultItemsAtom = atom((get) => flatten(get(defaultEntityAtom)));
 /** The filter result the filter box points at; Enter opens it in the Viewer. */
 const highlightedIdAtom = atom<string | null>(null);
 
+const threeUpLayoutAtom = atom(false);
+
 export const initializeEntityState = (
   store: Store,
   data: RegData,
   worker: WorkerClient,
 ) => {
+  // Initialize 3up layout config
+  store.set(threeUpLayoutAtom, data.threeUpLayout ?? false);
   const dirs = {
     diff: data.diffDir,
     expected: data.expectedDir,
@@ -136,3 +140,7 @@ export const useDefaultItems = () => useAtomValue(defaultItemsAtom);
 export const useHighlightedId = () => useAtomValue(highlightedIdAtom);
 
 export const useSetHighlightedId = () => useSetAtom(highlightedIdAtom);
+
+export const useThreeUpLayout = () => {
+  return useAtomValue(threeUpLayoutAtom);
+};
