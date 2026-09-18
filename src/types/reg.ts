@@ -31,6 +31,7 @@ export type RegData = {
   ximgdiffConfig?: XIMGDiffConfig;
   links?: RegLink[];
   diffImageExtension?: 'webp' | 'png';
+  threeUpLayout?: boolean;
 };
 
 export type RegEntity = {

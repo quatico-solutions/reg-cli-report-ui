@@ -35,11 +35,15 @@ const allEntitiesAtom = atom((get) => {
 
 const filteredAtom = atom(false);
 
+const threeUpLayoutAtom = atom(false);
+
 export const initializeEntityState = (
   store: Store,
   data: RegData,
   worker: WorkerClient,
 ) => {
+  // Initialize 3up layout config
+  store.set(threeUpLayoutAtom, data.threeUpLayout ?? false);
   const dirs = {
     diff: data.diffDir,
     expected: data.expectedDir,
@@ -114,4 +118,8 @@ export const useEntityFilter = () => {
   );
 
   return [isFiltered, filter] as const;
+};
+
+export const useThreeUpLayout = () => {
+  return useAtomValue(threeUpLayoutAtom);
 };

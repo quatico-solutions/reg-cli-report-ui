@@ -1,5 +1,9 @@
 import React, { useCallback } from 'react';
-import { useEntities, useEntityFilter } from '../../states/entity';
+import {
+  useEntities,
+  useEntityFilter,
+  useThreeUpLayout,
+} from '../../states/entity';
 import { useNotify } from '../../states/notification';
 import { BreakPoint, Size, Space } from '../../styles/variables.css';
 import type { RegEntity, RegVariant } from '../../types/reg';
@@ -40,6 +44,19 @@ const gridOptions = [
   },
 ];
 
+const gridOptions3up = [
+  {
+    media: 'screen',
+    gap: Space * 5,
+    minContentLength: 600,
+  },
+  {
+    media: `screen and (min-width: ${BreakPoint.X_LARGE}px)`,
+    gap: Space * 5,
+    minContentLength: 900,
+  },
+];
+
 const Content = ({
   variant,
   entities,
@@ -48,6 +65,7 @@ const Content = ({
   entities: RegEntity[];
 }) => {
   const notify = useNotify();
+  const threeUpLayout = useThreeUpLayout();
   const title = titles[variant];
 
   const handleCopy = useCallback(() => {
@@ -58,6 +76,9 @@ const Content = ({
     return null;
   }
 
+  const is3up = threeUpLayout && variant === 'changed';
+  const gridOpts = is3up ? gridOptions3up : gridOptions;
+
   return (
     <>
       <h2 id={variant} className={styles.sectionTitle}>
@@ -67,7 +88,7 @@ const Content = ({
         items={entities}
         itemKey="id"
         cellHeight={Size.CARD_OUTER_HEIGHT}
-        gridOptions={gridOptions}
+        gridOptions={gridOpts}
       >
         {({ item: entity }) => (
           <Card

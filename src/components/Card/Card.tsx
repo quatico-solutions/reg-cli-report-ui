@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import type { RegEntity } from '../../types/reg';
+import { useThreeUpLayout } from '../../states/entity';
 import { IconButton } from '../IconButton';
 import { Image } from '../Image';
 import { Menu } from '../Menu';
@@ -33,6 +34,7 @@ export type Props = {
 export const Card = ({ href, entity, menus, onCopy }: Props) => {
   const anchor = useRef<any>(null);
   const [open, setOpen] = useState(false);
+  const threeUpLayout = useThreeUpLayout();
 
   const handleMenuOpen = useCallback(
     (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
@@ -65,6 +67,8 @@ export const Card = ({ href, entity, menus, onCopy }: Props) => {
     [entity.id, onCopy],
   );
 
+  const is3up = threeUpLayout && entity.variant === 'changed';
+
   return (
     <div id={entity.id} className={styles.wrapper}>
       <BaseButton
@@ -76,18 +80,59 @@ export const Card = ({ href, entity, menus, onCopy }: Props) => {
           <Sign variant={entity.variant} />
         </div>
 
-        <div className={styles.image}>
-          <span className={styles.imageInner}>
-            <Image
-              lazy={true}
-              src={imageSrc(entity)}
-              width="100%"
-              height="100%"
-              fit="scale-down"
-            />
-          </span>
-          <Transparent />
-        </div>
+        {is3up ? (
+          <div className={styles.imageRow}>
+            <div className={styles.imageThreeUp}>
+              <span className={styles.imageInner}>
+                <Image
+                  lazy={true}
+                  src={entity.before}
+                  width="100%"
+                  height="100%"
+                  fit="scale-down"
+                />
+              </span>
+              <Transparent />
+            </div>
+            <div className={styles.imageThreeUp}>
+              <span className={styles.imageInner}>
+                <Image
+                  lazy={true}
+                  src={entity.diff}
+                  width="100%"
+                  height="100%"
+                  fit="scale-down"
+                />
+              </span>
+              <Transparent />
+            </div>
+            <div className={styles.imageThreeUp}>
+              <span className={styles.imageInner}>
+                <Image
+                  lazy={true}
+                  src={entity.after}
+                  width="100%"
+                  height="100%"
+                  fit="scale-down"
+                />
+              </span>
+              <Transparent />
+            </div>
+          </div>
+        ) : (
+          <div className={styles.image}>
+            <span className={styles.imageInner}>
+              <Image
+                lazy={true}
+                src={imageSrc(entity)}
+                width="100%"
+                height="100%"
+                fit="scale-down"
+              />
+            </span>
+            <Transparent />
+          </div>
+        )}
 
         <div title={entity.name} className={styles.title}>
           <Ellipsis line={2}>{entity.name}</Ellipsis>

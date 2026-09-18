@@ -64,3 +64,23 @@ export const menu = style({
   right: Space * 0.5,
   zIndex: 10,
 });
+
+export const imageRow = style({
+  display: 'flex',
+  gap: 0,
+  borderRadius: '6px 6px 0 0',
+  overflow: 'hidden',
+});
+
+export const imageThreeUp = style({
+  position: 'relative',
+  flex: '1 1 33.333%',
+  height: '260px',
+  overflow: 'hidden',
+  borderRight: `1px solid ${tokens.color.border}`,
+  selectors: {
+    '&:last-child': {
+      borderRight: 'none',
+    },
+  },
+});
