@@ -30,6 +30,7 @@ export const toEntities = (
       diff: join('diff', item.encoded).replace(/\.[^.]+$/, `.${diffExtension}`),
       before: join('expected', item.encoded),
       after: join('actual', item.encoded),
+      ...(item.focus ? { focus: item.focus } : {}),
     };
   });
 };

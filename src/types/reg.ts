@@ -5,9 +5,21 @@ export type XIMGDiffConfig = {
   workerUrl?: string;
 };
 
+/**
+ * The rows where the baseline and the actual image differ, in image pixels from
+ * the top, both ends included. `height` is the height of the larger image.
+ */
+export type RegFocus = {
+  top: number;
+  bottom: number;
+  height: number;
+};
+
 export type RegItem = {
   raw: string;
   encoded: string;
+  /** Optional. Read by the three-up layout of a changed item. */
+  focus?: RegFocus;
 };
 
 export type RegLink = {
@@ -44,6 +56,7 @@ export type RegEntity = {
   diff: string;
   before: string;
   after: string;
+  focus?: RegFocus;
 };
 
 export type RegStructualItem = {
