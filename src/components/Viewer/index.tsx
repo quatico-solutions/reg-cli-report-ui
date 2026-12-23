@@ -1,9 +1,16 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useHistory } from '../../hooks/useHistory';
 import {
   useDefaultItems,
   useEntities,
   useSetHighlightedId,
+  useThreeUpLayout,
 } from '../../states/entity';
 import { useWorkerClient } from '../../states/worker';
 import type { WorkerEventDataPayload } from '../../types/event';
@@ -31,7 +38,8 @@ export type Props = {};
 
 const Renderer = () => {
   const history = useHistory();
-  const { allItems, isFiltered } = useEntities();
+  const { allItems: shownItems, isFiltered } = useEntities();
+  const threeUpLayout = useThreeUpLayout();
   const defaultItems = useDefaultItems();
   const setHighlightedId = useSetHighlightedId();
   const worker = useWorkerClient();
@@ -110,6 +118,19 @@ const Renderer = () => {
       history.push({ search: toPermalink(id) });
     },
     [history],
+  );
+
+  // With the three-up layout, a reader pages through the items to review and does not run on into
+  // the passed ones, which are most of a report. From a passed item, the passed ones follow.
+  const inPassed = current.entity?.variant === 'passed';
+  const allItems = useMemo(
+    () =>
+      threeUpLayout
+        ? shownItems.filter(
+            ({ variant }) => (variant === 'passed') === inPassed,
+          )
+        : shownItems,
+    [threeUpLayout, shownItems, inPassed],
   );
 
   // Derived from the shown items, so that previous / next follow the order the filter shows.
