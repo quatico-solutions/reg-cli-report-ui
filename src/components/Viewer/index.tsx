@@ -23,6 +23,7 @@ import {
   toPermalink,
 } from '../../utils/permalink';
 import { Viewer as Component } from './Viewer';
+import { MARKER_MODES } from './constants';
 
 type Current = {
   entity: RegEntity | null;
@@ -51,12 +52,15 @@ const Renderer = () => {
   const seqRef = useRef(0);
   const [current, setCurrent] = useState<Current>(defaultCurrent);
   const [markersEnabled, setMarkersEnabled] = useState(true);
+  const [mode, setMode] = useState<string | null>(null);
+  const markersInMode = mode != null && MARKER_MODES.includes(mode);
 
   useEffect(() => {
     const { entity } = current;
     const needsCalc =
       entity != null &&
       markersEnabled &&
+      markersInMode &&
       current.matching == null &&
       entity.variant === 'changed';
 
@@ -92,7 +96,7 @@ const Renderer = () => {
     }
 
     return () => worker.unsubscribe(WorkerEventType.RESULT_CALC, listener);
-  }, [worker, current, markersEnabled]);
+  }, [worker, current, markersEnabled, markersInMode]);
 
   useEffect(() => {
     const sync = (location: Location) => {
@@ -193,6 +197,8 @@ const Renderer = () => {
       matching={current.matching}
       markersAvailable={worker.ximgdiffEnabled}
       markersEnabled={markersEnabled}
+      markersInMode={markersInMode}
+      onModeChange={setMode}
       onNext={handleNext}
       onPrevious={handlePrevious}
       onRequestClose={handleClose}

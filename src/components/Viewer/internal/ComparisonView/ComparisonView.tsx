@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useThreeUpLayout } from '../../../../states/entity';
 import { Color, Duration } from '../../../../styles/variables.css';
 import { typography } from '../../../../styles/variables.css';
@@ -53,9 +53,16 @@ export type Props = {
   entity: RegEntity;
   matching: Matching | null;
   defaultMode?: string;
+  /** Hears of the mode when the view opens and on every change. */
+  onModeChange?: (mode: string) => void;
 };
 
-export const ComparisonView = ({ entity, matching, defaultMode }: Props) => {
+export const ComparisonView = ({
+  entity,
+  matching,
+  defaultMode,
+  onModeChange,
+}: Props) => {
   const threeUpLayout = useThreeUpLayout();
   const options = threeUpLayout ? threeUpModes : modes;
   const [mode, setMode] = useState(
@@ -68,6 +75,8 @@ export const ComparisonView = ({ entity, matching, defaultMode }: Props) => {
           ) ?? '3up')
         : 'slide'),
   );
+  useEffect(() => onModeChange?.(mode), [onModeChange, mode]);
+
   const scrollerRef = useRef<HTMLDivElement>(null);
   useScrollToFocus(scrollerRef, entity.focus, `${entity.id} ${mode}`);
   const [slideValue, setSlideValue] = useState(50);
@@ -86,10 +95,15 @@ export const ComparisonView = ({ entity, matching, defaultMode }: Props) => {
     setToggleValue(!toggleValue);
   }, [toggleValue]);
 
-  const handleModeChange = useCallback((value: string) => {
-    setMode(value);
-    writePreference(MODE, value);
-  }, []);
+  const handleModeChange = useCallback(
+    (value: string) => {
+      setMode(value);
+      if (threeUpLayout) {
+        writePreference(MODE, value);
+      }
+    },
+    [threeUpLayout],
+  );
 
   // The buttons use the arrow keys to change the mode while they have the focus. After a click with
   // the mouse, a reader expects the arrow keys to page through the items, so the Viewer gets it back.
@@ -161,7 +175,13 @@ export const ComparisonView = ({ entity, matching, defaultMode }: Props) => {
       </div>
 
       {entity.variant === 'changed' && (
-        <div className={styles.comparisonMode} onClickCapture={handleClick}>
+        <div
+          className={clsx(
+            styles.comparisonMode,
+            threeUpLayout && styles.comparisonModeWide,
+          )}
+          onClickCapture={handleClick}
+        >
           <SwitchTransition
             transitionKey={mode}
             classNames="control"

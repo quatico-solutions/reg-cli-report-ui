@@ -68,6 +68,8 @@ const data: RegData = {
   deletedItems: [],
 };
 
+const requestCalc = vi.fn(() => 1);
+
 const open = (id: string, threeUpLayout?: boolean) => {
   const app = document.createElement('div');
   app.id = MainAppId;
@@ -75,6 +77,9 @@ const open = (id: string, threeUpLayout?: boolean) => {
   window.history.replaceState(null, '', `/${toPermalink(id)}`);
 
   const worker = new WorkerClient();
+  requestCalc.mockClear();
+  worker.requestCalc = requestCalc;
+  vi.spyOn(worker, 'ximgdiffEnabled', 'get').mockReturnValue(true);
   const store = createStore();
   initializeWorkerState(store, worker);
   initializeEntityState(store, { ...data, threeUpLayout }, worker);
@@ -119,6 +124,18 @@ describe('Viewer with threeUpLayout', () => {
     document.body.innerHTML = '';
     open('changed-a.png', true);
     expect(images()).toEqual(['diff/a.png']);
+  });
+
+  test('calculates markers only in a mode that draws them', () => {
+    open('changed-a.png', true);
+    page('ArrowRight');
+    fireEvent.click(screen.getByText('Diff', { selector: 'button *, button' }));
+    expect(requestCalc).not.toHaveBeenCalled();
+    expect(screen.getByRole('checkbox')).toHaveProperty('disabled', true);
+
+    fireEvent.click(screen.getByText('2up', { selector: 'button *, button' }));
+    expect(requestCalc).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('checkbox')).toHaveProperty('disabled', false);
   });
 
   test('ignores a remembered mode that does not exist', () => {
@@ -169,6 +186,7 @@ describe('Viewer without threeUpLayout', () => {
       new Set(['expected/a.png', 'actual/a.png']),
     );
     expect(screen.queryByText('3up')).toBeNull();
+    expect(requestCalc).toHaveBeenCalled();
     expect([
       page('ArrowRight'),
       page('ArrowRight'),

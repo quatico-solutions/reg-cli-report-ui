@@ -72,6 +72,11 @@ export const comparisonMode = style({
   },
 });
 
+/** Room for the sixth mode. */
+export const comparisonModeWide = style({
+  width: 576,
+});
+
 export const controlWrapper = style({
   position: 'absolute',
   right: 0,
