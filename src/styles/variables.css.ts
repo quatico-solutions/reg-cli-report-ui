@@ -54,6 +54,7 @@ export type Duration = Enum<typeof Duration>;
 export const Size = {
   HEADER_HEIGHT: 60,
   CARD_OUTER_HEIGHT: 360,
+  PASSED_ROW_HEIGHT: 32,
 } as const;
 export type Size = Enum<typeof Size>;
 

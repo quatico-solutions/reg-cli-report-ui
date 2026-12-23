@@ -13,6 +13,7 @@ import { groupKeys } from '../../utils/filter';
 import { toPermalink } from '../../utils/permalink';
 import { Card } from '../Card';
 import { Container } from '../Container';
+import { PassedRow } from '../PassedRow';
 import { VGrid } from '../VGrid';
 import * as styles from './Main.css';
 
@@ -101,6 +102,7 @@ const Content = ({
 
   const is3up = threeUpLayout && variant === 'changed';
   const gridOpts = is3up ? gridOptions3up : gridOptions;
+  const asText = threeUpLayout && variant === 'passed';
 
   return (
     <>
@@ -113,23 +115,37 @@ const Content = ({
           {title}
         </h2>
       )}
-      <VGrid
-        items={entities}
-        itemKey="id"
-        cellHeight={Size.CARD_OUTER_HEIGHT}
-        scrollMarginTop={ScrollMargin}
-        gridOptions={gridOpts}
-      >
-        {({ item: entity }) => (
-          <Card
-            href={toPermalink(entity.id)}
-            entity={entity}
-            menus={[]}
-            onCopy={handleCopy}
-            onCopyError={handleCopyError}
-          />
-        )}
-      </VGrid>
+      {asText ? (
+        <VGrid
+          items={entities}
+          itemKey="id"
+          cellHeight={Size.PASSED_ROW_HEIGHT}
+          scrollMarginTop={ScrollMargin}
+          gridOptions={{ gap: 0 }}
+        >
+          {({ item: entity }) => (
+            <PassedRow href={toPermalink(entity.id)} entity={entity} />
+          )}
+        </VGrid>
+      ) : (
+        <VGrid
+          items={entities}
+          itemKey="id"
+          cellHeight={Size.CARD_OUTER_HEIGHT}
+          scrollMarginTop={ScrollMargin}
+          gridOptions={gridOpts}
+        >
+          {({ item: entity }) => (
+            <Card
+              href={toPermalink(entity.id)}
+              entity={entity}
+              menus={[]}
+              onCopy={handleCopy}
+              onCopyError={handleCopyError}
+            />
+          )}
+        </VGrid>
+      )}
     </>
   );
 };
