@@ -17,11 +17,8 @@ import type { WorkerEventDataPayload } from '../../types/event';
 import { WorkerEventType } from '../../types/event';
 import type { Matching, RegEntity } from '../../types/reg';
 import type { Location } from '../../utils/history';
-import {
-  findPermalinkEntity,
-  readPermalinkId,
-  toPermalink,
-} from '../../utils/permalink';
+import { findPermalinkEntity, readPermalinkId } from '../../utils/permalink';
+import { readViewState, withParams } from '../../utils/viewState';
 import { Viewer as Component } from './Viewer';
 import { MARKER_MODES } from './constants';
 
@@ -119,7 +116,7 @@ const Renderer = () => {
 
   const open = useCallback(
     (id: string) => {
-      history.push({ search: toPermalink(id) });
+      history.push({ search: withParams(history.location.search, { id }) });
     },
     [history],
   );
@@ -174,7 +171,7 @@ const Renderer = () => {
   }, [open, allItems, index]);
 
   const handleClose = useCallback(() => {
-    history.push({ search: '' });
+    history.push({ search: withParams(history.location.search, { id: null }) });
   }, [history]);
 
   const handleMarkersToggle = useCallback(() => {
@@ -189,6 +186,11 @@ const Renderer = () => {
     }
   }, [markersEnabled, current]);
 
+  // From the list with the diffs only, an item opens as its diff.
+  const { view, show } = readViewState(history.location.search);
+  const defaultMode =
+    threeUpLayout && view === 'list' && show === 'diff' ? 'diff' : undefined;
+
   return (
     <Component
       total={allItems.length}
@@ -198,6 +200,7 @@ const Renderer = () => {
       markersAvailable={worker.ximgdiffEnabled}
       markersEnabled={markersEnabled}
       markersInMode={markersInMode}
+      defaultMode={defaultMode}
       onModeChange={setMode}
       onNext={handleNext}
       onPrevious={handlePrevious}

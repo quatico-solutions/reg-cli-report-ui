@@ -13,6 +13,14 @@ export type RegFocus = {
   top: number;
   bottom: number;
   height: number;
+  /** The separate changed parts from top to bottom, as first and last row. */
+  areas?: [number, number][];
+};
+
+/** Width and height of the images of an item, in image pixels. */
+export type RegItemSize = {
+  before?: [number, number];
+  after?: [number, number];
 };
 
 export type RegItem = {
@@ -20,6 +28,8 @@ export type RegItem = {
   encoded: string;
   /** Optional. Read by the three-up layout of a changed item. */
   focus?: RegFocus;
+  /** Optional. Gives an image of the list its place before it loads. */
+  size?: RegItemSize;
 };
 
 export type RegLink = {
@@ -57,6 +67,7 @@ export type RegEntity = {
   before: string;
   after: string;
   focus?: RegFocus;
+  size?: RegItemSize;
 };
 
 export type RegStructualItem = {

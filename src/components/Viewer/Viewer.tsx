@@ -33,6 +33,8 @@ export type Props = {
   onPrevious: () => void;
   onRequestClose: () => void;
   onMarkersToggle: () => void;
+  /** The mode that the view opens in, when it is not the reader's last one. */
+  defaultMode?: string;
   onModeChange?: (mode: string) => void;
 };
 
@@ -48,6 +50,7 @@ export const Viewer = ({
   onNext,
   onRequestClose,
   onMarkersToggle,
+  defaultMode,
   onModeChange,
 }: Props) => {
   const [mounted, setMounted] = useState(false);
@@ -211,6 +214,7 @@ export const Viewer = ({
                       <ComparisonView
                         entity={displayEntity}
                         matching={matching}
+                        defaultMode={defaultMode}
                         onModeChange={onModeChange}
                       />
                     )}

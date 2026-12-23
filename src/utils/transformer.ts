@@ -31,6 +31,7 @@ export const toEntities = (
       before: join('expected', item.encoded),
       after: join('actual', item.encoded),
       ...(item.focus ? { focus: item.focus } : {}),
+      ...(item.size ? { size: item.size } : {}),
     };
   });
 };

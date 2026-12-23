@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import { useViewState } from '../../hooks/useViewState';
 import { useEntities, useThreeUpLayout } from '../../states/entity';
 import { useNotify } from '../../states/notification';
 import {
@@ -13,8 +14,10 @@ import { groupKeys } from '../../utils/filter';
 import { toPermalink } from '../../utils/permalink';
 import { Card } from '../Card';
 import { Container } from '../Container';
+import { ItemList } from '../ItemList';
 import { PassedRow } from '../PassedRow';
 import { VGrid } from '../VGrid';
+import { ViewSwitch } from '../ViewSwitch';
 import * as styles from './Main.css';
 
 const titles: { [K in RegVariant]: string } = {
@@ -233,9 +236,28 @@ const Body = () => {
   );
 };
 
-export const Main = () => (
-  <Container>
-    <h1 className={styles.title}>REPORT DETAIL</h1>
-    <Body />
-  </Container>
-);
+const Views = () => {
+  const [state, setState] = useViewState();
+
+  return (
+    <>
+      <ViewSwitch state={state} onChange={setState} />
+      {state.view === 'list' ? (
+        <ItemList state={state} onChange={setState} />
+      ) : (
+        <Body />
+      )}
+    </>
+  );
+};
+
+export const Main = () => {
+  const threeUpLayout = useThreeUpLayout();
+
+  return (
+    <Container>
+      <h1 className={styles.title}>REPORT DETAIL</h1>
+      {threeUpLayout ? <Views /> : <Body />}
+    </Container>
+  );
+};
