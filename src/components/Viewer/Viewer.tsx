@@ -27,10 +27,15 @@ export type Props = {
   /** Whether x-img-diff can draw markers in this report. */
   markersAvailable: boolean;
   markersEnabled: boolean;
+  /** Whether the current mode draws markers. */
+  markersInMode?: boolean;
   onNext: () => void;
   onPrevious: () => void;
   onRequestClose: () => void;
   onMarkersToggle: () => void;
+  /** The mode that the view opens in, when it is not the reader's last one. */
+  defaultMode?: string;
+  onModeChange?: (mode: string) => void;
 };
 
 export const Viewer = ({
@@ -40,10 +45,13 @@ export const Viewer = ({
   matching,
   markersAvailable,
   markersEnabled,
+  markersInMode = true,
   onPrevious,
   onNext,
   onRequestClose,
   onMarkersToggle,
+  defaultMode,
+  onModeChange,
 }: Props) => {
   const [mounted, setMounted] = useState(false);
   const titleId = useId();
@@ -110,12 +118,14 @@ export const Viewer = ({
 
   const displayEntity = entity ?? previousEntity;
 
-  // Only a changed item has an image pair to draw markers on. The switch stays in place on the
+  // Only a changed item has an image pair to draw markers on, and not every mode draws them. The switch stays in place on the
   // other items, so the header controls do not shift while paging.
   let markersSwitch: HeaderProps['markersSwitch'] = 'hidden';
   if (markersAvailable) {
     markersSwitch =
-      displayEntity?.variant === 'changed' ? 'enabled' : 'disabled';
+      displayEntity?.variant === 'changed' && markersInMode
+        ? 'enabled'
+        : 'disabled';
   }
 
   useKey(rootRef, ['m'], () => {
@@ -204,6 +214,8 @@ export const Viewer = ({
                       <ComparisonView
                         entity={displayEntity}
                         matching={matching}
+                        defaultMode={defaultMode}
+                        onModeChange={onModeChange}
                       />
                     )}
 

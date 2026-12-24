@@ -1,8 +1,10 @@
 import { clsx } from 'clsx';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useThreeUpLayout } from '../../../../states/entity';
 import { Color, Duration } from '../../../../styles/variables.css';
 import { typography } from '../../../../styles/variables.css';
 import type { Matching, RegEntity } from '../../../../types/reg';
+import { readPreference, writePreference } from '../../../../utils/preference';
 import { ChoiceGroup } from '../../../ChoiceGroup';
 import { Image } from '../../../Image';
 import { Slider } from '../../../Slider';
@@ -14,8 +16,10 @@ import { Blend } from './Blend';
 import * as styles from './ComparisonView.css';
 import { Diff } from './Diff';
 import { Slide } from './Slide';
+import { ThreeUp } from './ThreeUp';
 import { Toggle } from './Toggle';
 import { TwoUp } from './TwoUp';
+import { useScrollToFocus } from './useScrollToFocus';
 
 const modes = [
   {
@@ -40,18 +44,41 @@ const modes = [
   },
 ];
 
+const threeUpModes = [{ value: '3up', label: '3up' }, ...modes];
+
+/** The name under which the browser remembers the mode of the reader. */
+const MODE = 'viewer-mode';
+
 export type Props = {
   entity: RegEntity;
   matching: Matching | null;
   defaultMode?: string;
+  /** Hears of the mode when the view opens and on every change. */
+  onModeChange?: (mode: string) => void;
 };
 
 export const ComparisonView = ({
   entity,
   matching,
-  defaultMode = 'slide',
+  defaultMode,
+  onModeChange,
 }: Props) => {
-  const [mode, setMode] = useState(defaultMode);
+  const threeUpLayout = useThreeUpLayout();
+  const options = threeUpLayout ? threeUpModes : modes;
+  const [mode, setMode] = useState(
+    () =>
+      defaultMode ??
+      (threeUpLayout
+        ? (readPreference(
+            MODE,
+            options.map(({ value }) => value),
+          ) ?? '3up')
+        : 'slide'),
+  );
+  useEffect(() => onModeChange?.(mode), [onModeChange, mode]);
+
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  useScrollToFocus(scrollerRef, entity.focus, `${entity.id} ${mode}`);
   const [slideValue, setSlideValue] = useState(50);
   const [blendValue, setBlendValue] = useState(0.5);
   const [toggleValue, setToggleValue] = useState(false);
@@ -68,17 +95,40 @@ export const ComparisonView = ({
     setToggleValue(!toggleValue);
   }, [toggleValue]);
 
-  const handleModeChange = useCallback((value: string) => {
-    setMode(value);
+  const handleModeChange = useCallback(
+    (value: string) => {
+      setMode(value);
+      if (threeUpLayout) {
+        writePreference(MODE, value);
+      }
+    },
+    [threeUpLayout],
+  );
+
+  // The buttons use the arrow keys to change the mode while they have the focus. After a click with
+  // the mouse, a reader expects the arrow keys to page through the items, so the Viewer gets it back.
+  const handleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.detail > 0) {
+      e.currentTarget
+        .closest<HTMLElement>('[role="dialog"]')
+        ?.focus({ preventScroll: true });
+    }
   }, []);
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.comparisonImage}>
+      <div ref={scrollerRef} className={styles.comparisonImage}>
         <div className={styles.comparisonImageInnerV}>
           <div className={styles.comparisonImageInnerH}>
             {entity.variant === 'changed' && (
               <>
+                {mode === '3up' && (
+                  <ThreeUp
+                    before={entity.before}
+                    diff={entity.diff}
+                    after={entity.after}
+                  />
+                )}
                 {mode === 'diff' && <Diff src={entity.diff} />}
                 {mode === 'slide' && (
                   <Slide
@@ -125,7 +175,13 @@ export const ComparisonView = ({
       </div>
 
       {entity.variant === 'changed' && (
-        <div className={styles.comparisonMode}>
+        <div
+          className={clsx(
+            styles.comparisonMode,
+            threeUpLayout && styles.comparisonModeWide,
+          )}
+          onClickCapture={handleClick}
+        >
           <SwitchTransition
             transitionKey={mode}
             classNames="control"
@@ -184,7 +240,7 @@ export const ComparisonView = ({
           </SwitchTransition>
 
           <ChoiceGroup
-            options={modes}
+            options={options}
             value={mode}
             onChange={handleModeChange}
           />

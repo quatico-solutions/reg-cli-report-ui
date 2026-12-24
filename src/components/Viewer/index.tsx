@@ -1,21 +1,26 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useHistory } from '../../hooks/useHistory';
 import {
   useDefaultItems,
   useEntities,
   useSetHighlightedId,
+  useThreeUpLayout,
 } from '../../states/entity';
 import { useWorkerClient } from '../../states/worker';
 import type { WorkerEventDataPayload } from '../../types/event';
 import { WorkerEventType } from '../../types/event';
 import type { Matching, RegEntity } from '../../types/reg';
 import type { Location } from '../../utils/history';
-import {
-  findPermalinkEntity,
-  readPermalinkId,
-  toPermalink,
-} from '../../utils/permalink';
+import { findPermalinkEntity, readPermalinkId } from '../../utils/permalink';
+import { readViewState, withParams } from '../../utils/viewState';
 import { Viewer as Component } from './Viewer';
+import { MARKER_MODES } from './constants';
 
 type Current = {
   entity: RegEntity | null;
@@ -31,7 +36,8 @@ export type Props = {};
 
 const Renderer = () => {
   const history = useHistory();
-  const { allItems, isFiltered } = useEntities();
+  const { allItems: shownItems, isFiltered } = useEntities();
+  const threeUpLayout = useThreeUpLayout();
   const defaultItems = useDefaultItems();
   const setHighlightedId = useSetHighlightedId();
   const worker = useWorkerClient();
@@ -43,12 +49,15 @@ const Renderer = () => {
   const seqRef = useRef(0);
   const [current, setCurrent] = useState<Current>(defaultCurrent);
   const [markersEnabled, setMarkersEnabled] = useState(true);
+  const [mode, setMode] = useState<string | null>(null);
+  const markersInMode = mode != null && MARKER_MODES.includes(mode);
 
   useEffect(() => {
     const { entity } = current;
     const needsCalc =
       entity != null &&
       markersEnabled &&
+      markersInMode &&
       current.matching == null &&
       entity.variant === 'changed';
 
@@ -84,7 +93,7 @@ const Renderer = () => {
     }
 
     return () => worker.unsubscribe(WorkerEventType.RESULT_CALC, listener);
-  }, [worker, current, markersEnabled]);
+  }, [worker, current, markersEnabled, markersInMode]);
 
   useEffect(() => {
     const sync = (location: Location) => {
@@ -107,9 +116,22 @@ const Renderer = () => {
 
   const open = useCallback(
     (id: string) => {
-      history.push({ search: toPermalink(id) });
+      history.push({ search: withParams(history.location.search, { id }) });
     },
     [history],
+  );
+
+  // With the three-up layout, a reader pages through the items to review and does not run on into
+  // the passed ones, which are most of a report. From a passed item, the passed ones follow.
+  const inPassed = current.entity?.variant === 'passed';
+  const allItems = useMemo(
+    () =>
+      threeUpLayout
+        ? shownItems.filter(
+            ({ variant }) => (variant === 'passed') === inPassed,
+          )
+        : shownItems,
+    [threeUpLayout, shownItems, inPassed],
   );
 
   // Derived from the shown items, so that previous / next follow the order the filter shows.
@@ -149,7 +171,7 @@ const Renderer = () => {
   }, [open, allItems, index]);
 
   const handleClose = useCallback(() => {
-    history.push({ search: '' });
+    history.push({ search: withParams(history.location.search, { id: null }) });
   }, [history]);
 
   const handleMarkersToggle = useCallback(() => {
@@ -164,6 +186,11 @@ const Renderer = () => {
     }
   }, [markersEnabled, current]);
 
+  // From the list with the diffs only, an item opens as its diff.
+  const { view, show } = readViewState(history.location.search);
+  const defaultMode =
+    threeUpLayout && view === 'list' && show === 'diff' ? 'diff' : undefined;
+
   return (
     <Component
       total={allItems.length}
@@ -172,6 +199,9 @@ const Renderer = () => {
       matching={current.matching}
       markersAvailable={worker.ximgdiffEnabled}
       markersEnabled={markersEnabled}
+      markersInMode={markersInMode}
+      defaultMode={defaultMode}
+      onModeChange={setMode}
       onNext={handleNext}
       onPrevious={handlePrevious}
       onRequestClose={handleClose}

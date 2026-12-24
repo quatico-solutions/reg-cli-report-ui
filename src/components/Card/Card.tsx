@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useThreeUpLayout } from '../../states/entity';
 import { Color } from '../../styles/variables.css';
 import type { RegEntity, RegFocus } from '../../types/reg';
+import { focusOffset } from '../../utils/focus-offset';
 import { toPermalink } from '../../utils/permalink';
 import { IconButton } from '../IconButton';
 import { Image } from '../Image';
@@ -29,27 +30,6 @@ const imageSrc = (entity: RegEntity) => {
     case 'deleted':
       return entity.before;
   }
-};
-
-/**
- * Where a cell of `cellHeight` px shows an image of `drawn` px, in px from the top
- * of the drawn image. It is centred on the middle of the rows `top` to `bottom`
- * (scaled by `scale`) and clamped to the image. Rows higher than the cell
- * start at the top edge of the rows.
- */
-export const focusOffset = (
-  focus: RegFocus,
-  scale: number,
-  drawn: number,
-  cellHeight: number,
-): number => {
-  const max = Math.max(0, drawn - cellHeight);
-  const rows = (focus.bottom - focus.top + 1) * scale;
-  const start =
-    rows > cellHeight
-      ? focus.top * scale
-      : ((focus.top + focus.bottom + 1) / 2) * scale - cellHeight / 2;
-  return Math.min(max, Math.max(0, start));
 };
 
 type CellProps = { src: string; focus?: RegFocus };
